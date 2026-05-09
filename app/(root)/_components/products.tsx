@@ -128,7 +128,7 @@ function ProductCard({
   if (view === 'list') {
     return (
       <div className="flex gap-5 bg-white border border-stone-100 rounded-2xl p-4 hover:border-stone-200 transition-all group">
-        <div className="relative w-36 h-44 shrink-0 bg-stone-50 rounded-xl flex items-center justify-center overflow-hidden">
+        <div className="relative w-32 sm:w-36 h-32 sm:h-44 shrink-0 bg-stone-50 rounded-xl flex items-center justify-center overflow-hidden">
           {product.imageUrl ? (
             <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300" />
           ) : (
@@ -163,9 +163,9 @@ function ProductCard({
 
   return (
     <div className="group flex flex-col bg-white border border-stone-100 rounded-2xl overflow-hidden hover:border-stone-200 hover:shadow-md transition-all duration-300">
-      <div className="relative bg-stone-50 h-64 flex items-center justify-center overflow-hidden">
+      <div className="relative bg-stone-50 h-40 sm:h-56 md:h-64 flex items-center justify-center overflow-hidden">
         {product.imageUrl ? (
-          <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+          <img src={product.imageUrl} alt={product.name} className="w-full h-full aspect-square object-cover group-hover:scale-110 transition-transform duration-500" />
         ) : (
           <span className="text-8xl group-hover:scale-110 transition-transform duration-500">📦</span>
         )}

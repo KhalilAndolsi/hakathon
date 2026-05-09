@@ -441,7 +441,6 @@ export default function Header() {
                       Sign in
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem>Create account</DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem>Orders</DropdownMenuItem>
                   <DropdownMenuItem>Wishlist</DropdownMenuItem>
