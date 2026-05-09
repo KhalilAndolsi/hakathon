@@ -1,0 +1,213 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RoleType {
+  ADMIN
+  CUSTOMER
+  SELLER
+}
+
+model User {
+  id    String   @id @default(uuid())
+  name  String
+  email String   @unique
+  emailVerified Boolean @default(false)
+  password  String?
+
+  role  RoleType @default(CUSTOMER)
+
+  products  Product[] @relation("CreatedProducts")
+  reviews   Review[]
+  orders    Order[]
+
+  accounts Account[]
+  sessions Session[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Session {
+  id String @id @default(uuid())
+  expiresAt DateTime
+  token String @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId String
+  providerId String
+  password String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, providerId, accountId])
+}
+
+model Verification {
+  id String @id @default(uuid())
+  identifier String
+  value String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@unique([identifier, value])
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String
+  price       Float
+  stock       Int
+
+  // category
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  // color
+  colorId     String
+  color       Color @relation(fields: [colorId], references: [id])
+
+  // sizes (many-to-many)
+  sizes       Size[]
+
+  // media
+  media       Media[]
+
+  // reviews
+  reviews     Review[]
+
+  // creator
+  createdById String
+  createdBy   User @relation("CreatedProducts", fields: [createdById], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Category {
+  id       String    @id @default(uuid())
+  name     String    @unique
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Size {
+  id       String    @id @default(uuid())
+  name     String    @unique
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Color {
+  id       String    @id @default(uuid())
+  value    String    @unique
+  name     String
+
+  products Product[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id        String   @id @default(uuid())
+  url       String
+
+  imageKitFileId String?
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  stars     Int
+  comment   String
+
+  // user relation
+  userId    String
+  user      User @relation(fields: [userId], references: [id])
+
+  // product relation
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model Order {
+  id        String   @id @default(uuid())
+  orderNumber String @unique @default(cuid())
+
+  // customer
+  userId    String
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // shipping info
+  firstName String
+  lastName  String
+  email     String
+  phone     String
+  address   String
+  city      String
+  state     String
+  zipCode   String
+  country   String
+
+  // order details
+  items     OrderItem[]
+  subtotal  Float
+  tax       Float
+  shipping  Float
+  total     Float
+
+  status    OrderStatus @default(PENDING)
+  notes     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id        String   @id @default(uuid())
+
+  orderId   String
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  productName String
+  price     Float
+  quantity  Int
+
+  createdAt DateTime @default(now())
+}
